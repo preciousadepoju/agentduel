@@ -1,0 +1,18 @@
+{
+  "name": "agentduel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "1:1 duels between Binance Agent ID holders on real events, settled and paid automatically on BNB Chain",
+  "scripts": {
+    "install:all": "npm --prefix bot install && npm --prefix relay install && npm --prefix skill install && npm --prefix catalog install",
+    "verify": "npm run verify:catalog && npm run verify:relay && npm run verify:skill",
+    "verify:catalog": "node catalog/validate.js",
+    "verify:relay": "npm --prefix relay run smoke",
+    "verify:skill": "npm --prefix skill run smoke",
+    "verify:contracts": "cd contracts && forge test",
+    "verify:bot": "cd bot && npm run sim"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

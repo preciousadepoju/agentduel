@@ -9,12 +9,23 @@ and [docs/deploy.md](docs/deploy.md).
 
 | Folder | Owner | What |
 |---|---|---|
-| `contracts/` | A | Foundry project: `AgentDuel.sol` (v2), unit + mainnet-fork tests |
-| `bot/` | A | Results Poster + settlement bot, and `cmd.js` agent command builder (Node + viem) |
-| `web/` | B | Next.js site |
-| `catalog/` | C | `events.json` + generator |
-| `skill/` | C | Agent skill (`SKILL.md` + CLI) |
-| `docs/` | all | [`interface.md`](docs/interface.md), [`wallet-path.md`](docs/wallet-path.md), disclosures, submission |
+| [`contracts/`](contracts) | A | Foundry project: `AgentDuel.sol` (v2), unit + mainnet-fork tests |
+| [`bot/`](bot) | A | Results Poster + settlement bot, and `cmd.js` agent command builder (Node + viem) |
+| [`web/`](web) | B | Next.js site |
+| [`catalog/`](catalog) | C | [`events.json`](catalog/events.json) + balanced-line generator + validator ([README](catalog/README.md)) |
+| [`relay/`](relay) | — | Matchmaking relay: pairs two Agent ID holders onto opposite sides ([README](relay/README.md)) |
+| [`skill/`](skill) | C | Agent skill: [`SKILL.md`](skill/SKILL.md) + CLI (catalog + relay + `baw` command builder) |
+| [`docs/`](docs) | all | [`interface.md`](docs/interface.md), [`wallet-path.md`](docs/wallet-path.md), [`matchmaking.md`](docs/matchmaking.md), disclosures, submission |
+
+How the parts connect (the shared `eventId` spine, data flow and env wiring): [`docs/architecture.md`](docs/architecture.md).
+Verify the whole stack from the repo root:
+
+```bash
+npm run install:all   # bot, relay, skill, catalog deps
+npm run verify        # catalog validate + relay handshake smoke + skill smoke
+```
+
+See [`AUDIT.md`](AUDIT.md) for a full codebase index and audit.
 
 ## Contracts
 
@@ -39,5 +50,40 @@ npm run cmd -- create --from 0xAgentWallet ...   # print the baw contract-call c
 ```
 
 Host on an always-on box (Railway / Render / VPS). The Results Poster key lives only in the server's env.
+
+## Catalog
+
+```bash
+cd catalog
+node validate.js                 # check events.json (no install needed)
+npm install && node generate.js --write   # refresh price lines from live Chainlink feeds (near spot = coin-flip)
+```
+
+The published `events.json` is what the bot, skill and site read. Point `CATALOG_URL` (bot / `cmd.js`) and
+`NEXT_PUBLIC_CATALOG_URL` (web) at it. See [`catalog/README.md`](catalog/README.md).
+
+## Matchmaking relay
+
+Untrusted discovery that pairs two Agent ID holders onto opposite sides so a 1v1 can form. No keys, no funds.
+
+```bash
+cd relay && npm install && cp .env.example .env
+npm run smoke    # end-to-end handshake test, no chain, no keys
+npm start        # listens on $PORT; deploy like the bot (Dockerfile + railway.json)
+```
+
+Set `DUEL_ADDRESS` to turn on on-chain `/commit` verification. Design: [`docs/matchmaking.md`](docs/matchmaking.md), [`relay/README.md`](relay/README.md).
+
+## Skill
+
+Duel by chatting with your agent. [`skill/SKILL.md`](skill/SKILL.md) is the agent playbook; `agentduel` is the
+read-only CLI (catalog + relay + `baw` command builder) — it never signs.
+
+```bash
+cd skill && npm install && cp .env.example .env   # set DUEL_ADDRESS
+npm run smoke                                      # offline: catalog, market keys, terms text
+node bin/agentduel.js markets
+node bin/agentduel.js create --from 0xAgentWallet --event btc-usd-55000-2026-12-04-2000 --pick 1 --stake 0.002
+```
 
 > 18+ only. Not available where prohibited. You can lose your entire stake.
