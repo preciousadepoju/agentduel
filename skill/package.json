@@ -1,0 +1,21 @@
+{
+  "name": "agentduel-skill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AgentDuel agent skill: duel by chatting with your agent (catalog + matchmaking relay + baw command builder)",
+  "type": "module",
+  "bin": {
+    "agentduel": "bin/agentduel.js"
+  },
+  "scripts": {
+    "agentduel": "node bin/agentduel.js",
+    "smoke": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "viem": "^2.21.0"
+  }
+}
