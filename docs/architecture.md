@@ -52,7 +52,7 @@ Everything points at the same deployed address, catalog URL and relay URL.
 
 | Package | Var | Points at | Needed for |
 |---|---|---|---|
-| contracts | `.env` (deploy keys, token/feed addrs) | — | deploy only |
+| contracts | `AGENT_ID` (+ deploy keys, token/feed addrs in `.env`) | the Agent ID NFT | baked in at deploy (`onlyAgent`) |
 | bot | `DUEL_ADDRESS` | the deployed contract | settlement |
 | bot | `CATALOG_URL` | published `events.json` (or `../catalog/events.json`) | football resolution |
 | bot | `POSTER_KEY` | Results Poster wallet (server only) | posting results |
@@ -64,9 +64,13 @@ Everything points at the same deployed address, catalog URL and relay URL.
 | web | `NEXT_PUBLIC_DUEL_ADDRESS` | the deployed contract | live mode (empty = Preview/mock) |
 | web | `NEXT_PUBLIC_CATALOG_URL` | published `events.json` | event list |
 | web | `NEXT_PUBLIC_RELAY_URL` | the deployed relay | the Challenges lobby (empty = hidden, mock in Preview) |
+| web | `NEXT_PUBLIC_AGENT_ID` | the Agent ID NFT | Agent-ID status badge/gate |
 
 The spine means you set the **same contract address** in bot + relay + skill + web, the **same catalog URL**
-in bot + skill + web, and the **same relay URL** in skill + web.
+in bot + skill + web, the **same relay URL** in skill + web, and the **same Agent ID NFT address** in the
+contract (at deploy), relay and web. All default to the SPACE ID Agent ID
+`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`; a mismatch would gate play on the wrong NFT. The contract,
+relay and web each check `balanceOf > 0` on it, so only Agent ID holders can create, accept, post or claim.
 
 ## Verify the whole stack
 
@@ -87,6 +91,10 @@ npm run verify:bot         # full local-fork bot sim (needs Foundry; run `forge 
   fallback; set `NEXT_PUBLIC_CATALOG_URL`).
 - **Real football provider IDs** in the catalog (the validator flags the `PLACEHOLDER-…` values) so the bot can
   settle sports; price duels already settle trustlessly with no extra wiring.
+- **Agent ID — the Day-1 blocker (human test, not code).** The address is wired everywhere already; what still
+  needs confirming on a real phone is that a Binance Agentic Wallet can call the contract via
+  `baw contract-call`, and that the Agent ID address is the live one at deploy. See
+  [`wallet-path.md`](wallet-path.md).
 - *(wired)* **Web → relay lobby:** the lobby's **Challenges** tab reads the relay's open offers
   (`GET /intents?state=OPEN`) and hands the agent the skill commands to take one. Set `NEXT_PUBLIC_RELAY_URL`
   to turn it on; it shows mock offers in Preview.
