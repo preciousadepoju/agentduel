@@ -9,6 +9,8 @@ export const DUEL_ADDRESS = addr(process.env.NEXT_PUBLIC_DUEL_ADDRESS)
 export const AGENT_ID_ADDRESS: Address =
   addr(process.env.NEXT_PUBLIC_AGENT_ID) ?? '0x60b9262456de011f7d15a54cdd8c48baaa8b022f'
 export const CATALOG_URL = process.env.NEXT_PUBLIC_CATALOG_URL || '/mock-events.json'
+/** Matchmaking relay (relay/). Empty = the open-challenges lobby is off (unless in Preview). */
+export const RELAY_URL = (process.env.NEXT_PUBLIC_RELAY_URL || '').replace(/\/$/, '')
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || 'https://bsc-dataseed.bnbchain.org'
 export const LOGS_RPC_URL = process.env.NEXT_PUBLIC_LOGS_RPC_URL || RPC_URL
 export const DEPLOY_BLOCK = process.env.NEXT_PUBLIC_DEPLOY_BLOCK

@@ -1,6 +1,7 @@
 import { parseEther, zeroAddress, type Address } from 'viem'
 import { eventIdOf } from './events'
 import { DuelStatus, type Duel } from './duel'
+import type { RelayIntent } from './relay'
 import { TOKENS } from './tokens'
 
 // Preview-mode data so the UI can be reviewed before A deploys. Never used when DUEL_ADDRESS is set.
@@ -42,6 +43,29 @@ export const MOCK_RESULTS: Record<string, number> = {
 }
 
 export const MOCK_PAYOUT_TX = '0x' + 'ab'.repeat(32)
+
+// Preview-mode matchmaking offers (relay intents). Never used when NEXT_PUBLIC_RELAY_URL is set.
+const offer = (id: string, marketId: string, side: number, token: Address, min: string, max: string, acceptBy: string): RelayIntent => ({
+  id,
+  addr: id === 'offer-1' ? A : B,
+  market: eventIdOf(marketId).toLowerCase(),
+  marketId,
+  marketKind: marketId.startsWith('pm-btc') || marketId.startsWith('pm-eth') ? 'price' : 'event',
+  side,
+  token,
+  stakeMin: parseEther(min).toString(),
+  stakeMax: parseEther(max).toString(),
+  acceptBy: sec(acceptBy),
+  state: 'OPEN',
+  claimant: null,
+  agreedStake: null,
+  duelId: null,
+})
+
+export const MOCK_OFFERS: RelayIntent[] = [
+  offer('offer-1', 'pm-btc-above-54k-2026-12-05', 1, TOKENS[1].address, '5', '15', '2026-12-05T16:50:00Z'),
+  offer('offer-2', 'epl-2026-12-05-mun-cov', 2, TOKENS[0].address, '0.01', '0.03', '2026-12-05T14:50:00Z'),
+]
 
 export const MOCK_RECORDS: Record<string, { wins: number; losses: number; played: number }> = {
   [C.toLowerCase()]: { wins: 1, losses: 0, played: 3 },

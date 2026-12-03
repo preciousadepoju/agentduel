@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03T12:00:00Z",
+  "note": "AgentDuel event catalog. Price markets are curated near spot so the two sides are a coin-flip (see README). Football events need real apiFootball + footballData provider IDs before the bot can settle them. Regenerate price lines daily with `node generate.js`; validate with `node validate.js`.",
+  "events": [
+    {
+      "id": "btc-usd-55000-2026-12-04-2000",
+      "type": "crypto",
+      "name": "BTC/USD at or above $55,000 — Dec 4, 20:00 UTC",
+      "startsAt": "2026-12-04T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $55,000" },
+        { "code": 2, "label": "Below $55,000" }
+      ],
+      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 55000
+      }
+    },
+    {
+      "id": "eth-usd-1500-2026-12-04-2000",
+      "type": "crypto",
+      "name": "ETH/USD at or above $1,500 — Dec 4, 20:00 UTC",
+      "startsAt": "2026-12-04T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $1,500" },
+        { "code": 2, "label": "Below $1,500" }
+      ],
+      "source": "Chainlink ETH/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+        "threshold": 1500
+      }
+    },
+    {
+      "id": "bnb-usd-575-2026-12-05-2000",
+      "type": "crypto",
+      "name": "BNB/USD at or above $575 — Dec 5, 20:00 UTC",
+      "startsAt": "2026-12-05T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $575" },
+        { "code": 2, "label": "Below $575" }
+      ],
+      "source": "Chainlink BNB/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE",
+        "threshold": 575
+      }
+    },
+    {
+      "id": "btc-usd-56000-2026-12-06-2000",
+      "type": "crypto",
+      "name": "BTC/USD at or above $56,000 — Dec 6, 20:00 UTC",
+      "startsAt": "2026-12-06T20:00:00Z",
+      "outcomes": [
+        { "code": 1, "label": "At or above $56,000" },
+        { "code": 2, "label": "Below $56,000" }
+      ],
+      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 56000
+      }
+    },
+    {
+      "id": "epl-2026-12-05-che-liv",
+      "type": "football",
+      "name": "Chelsea vs Liverpool · Premier League · Dec 5, 12:30 UTC",
+      "startsAt": "2026-12-05T12:30:00Z",
+      "outcomes": [
+        { "code": 1, "label": "Chelsea win" },
+        { "code": 2, "label": "Liverpool win" }
+      ],
+      "source": "API-Football + football-data.org, cross-checked, posted by the AgentDuel Results Poster",
+      "providerIds": {
+        "apiFootball": "PLACEHOLDER-api-football-fixture-id",
+        "footballData": "PLACEHOLDER-football-data-match-id"
+      }
+    },
+    {
+      "id": "epl-2026-12-06-ars-mci",
+      "type": "football",
+      "name": "Arsenal vs Manchester City · Premier League · Dec 6, 17:30 UTC",
+      "startsAt": "2026-12-06T17:30:00Z",
+      "outcomes": [
+        { "code": 1, "label": "Arsenal win" },
+        { "code": 2, "label": "Manchester City win" }
+      ],
+      "source": "API-Football + football-data.org, cross-checked, posted by the AgentDuel Results Poster",
+      "providerIds": {
+        "apiFootball": "PLACEHOLDER-api-football-fixture-id",
+        "footballData": "PLACEHOLDER-football-data-match-id"
+      }
+    }
+  ]
+}
