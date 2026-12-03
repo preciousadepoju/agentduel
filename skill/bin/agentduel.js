@@ -220,9 +220,13 @@ const actions = {
     const d = await pub.readContract({ address: DUEL, abi: readAbi, functionName: 'getDuel', args: [duelId] });
     if (d.status !== 1) die(`duel ${duelId} is ${STATUS[d.status]}, not open`);
     const pick = Number(need('pick'));
-    if (pick === d.pick1) die(`player 1 already picked ${pick}; you must take a different outcome`);
+    if (pick !== 1 && pick !== 2) die('--pick must be 1 or 2 (AgentDuel markets are binary)');
+    if (pick === d.pick1) die(`player 1 backs outcome ${d.pick1}; take ${otherCode(d.pick1)} — the opposite side — to duel them`);
     if (d.opponent !== zeroAddress && d.opponent.toLowerCase() !== String(from).toLowerCase()) die('this duel is directed to a different address');
     const ev = (await loadCatalog()).events.find((e) => eventIdOf(e.id).toLowerCase() === d.eventId.toLowerCase());
+    if (ev && !ev.outcomes.some((o) => o.code === pick)) {
+      die(`--pick ${pick} is not an outcome of "${ev.name}" (valid outcomes: ${ev.outcomes.map((o) => o.code).join(', ')}). A pick the event can't produce can never win.`);
+    }
     const tokenKey = tokenName(d.token).toLowerCase();
     const stakeHuman = formatEther(d.stake);
     const data = encodeFunctionData({ abi: writeAbi, functionName: 'acceptDuel', args: [duelId, pick] });

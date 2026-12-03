@@ -105,6 +105,9 @@ with `nonReentrant`, and is backed by unit + fuzz + mainnet-fork tests and a ful
 3. **Picks are not validated against an event's outcome set (INFO).** On-chain `acceptDuel`/`postResult` accept
    any outcome code `1..254`; a player who picks a code the event can never produce simply forfeits. This is
    unavoidable (eventId is an opaque hash) and enforced instead by the UI/skill — just not a contract guarantee.
+   The skill now enforces it on **both** `create` and `accept` (the pick must be a listed binary outcome, 1 or 2),
+   so the agent path cannot build a duel on a code the event can never produce (a never-winning stake). Markets
+   are binary end to end: the catalog validator requires exactly codes 1 and 2, and the relay only accepts side 1/2.
 
 4. **Centralization that is disclosed, not hidden (INFO).** Event (sports) duels trust the single Results Poster
    and the two off-chain data providers; price duels trust Chainlink. `docs/results-poster.md` states exactly

@@ -29,7 +29,12 @@ check(Array.isArray(markets) && markets.length >= 4, 'markets lists the catalog'
 const btc = markets.find((m) => m.id === 'btc-usd-55000-2026-12-04-2000');
 check(!!btc, 'markets includes the BTC $55k market');
 check(btc && btc.market === keccak256(toBytes(btc.id)), 'market key = keccak256(bytes(id)) (the on-chain eventId)');
-check(btc && btc.sides.length === 2 && btc.kind.startsWith('price'), 'price market is binary and flagged trustless');
+check(btc && btc.sides.length === 2 && btc.kind.startsWith('price'), 'price market is binary and flagged trustless')
+// binary invariant: every market has exactly outcomes 1 and 2 (what accept/offer/take rely on)
+check(
+  markets.every((m) => m.sides.map((s) => s.pick).sort((a, b) => a - b).join(',') === '1,2'),
+  'every market is binary with outcomes 1 and 2',
+);
 
 // filter
 const priceOnly = JSON.parse(run('markets', '--kind', 'price'));
