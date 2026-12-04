@@ -60,7 +60,9 @@ export function AgentCommandBox({
             </button>
             {!address && <span className="text-xs font-medium text-ink/85">Add your Agentic Wallet address first.</span>}
             {address && !isLoading && !hasAgentId && (
-              <span className="text-xs font-semibold text-ink">This address has no Agent ID, so the contract will refuse it.</span>
+              <span className="text-xs font-semibold text-ink">
+                This address has no Agent ID, so the contract will refuse it. Claim one free in the Binance App (Agentic Wallet → Agent ID), then come back.
+              </span>
             )}
           </div>
           <details className="rounded-xl border border-ink/10 bg-ink/[0.03] p-3 text-xs">

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { isAddress, type Address } from 'viem'
 import { useMe } from '@/hooks/useMe'
-import { shortAddr } from '@/lib/format'
+import { AgentName } from './AgentName'
 
 /** Paste the Agentic Wallet address (where the Agent ID lives). No signing, nothing sent anywhere. */
 export function AgentLookup({ compact = false }: { compact?: boolean }) {
@@ -24,7 +24,7 @@ export function AgentLookup({ compact = false }: { compact?: boolean }) {
           ) : (
             <span className="pill pill-bad">No Agent ID on this address</span>
           )}
-          <span className="font-mono text-xs font-medium text-ink/85">{shortAddr(saved)}</span>
+          <AgentName address={saved} className="font-mono text-xs font-medium text-ink/85" />
           <button className="text-xs font-semibold underline" onClick={() => setSaved(undefined)}>
             Change
           </button>

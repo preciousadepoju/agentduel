@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import { type Address } from 'viem'
 import { useMe } from '@/hooks/useMe'
 import { outcomeLabel, type CatalogEvent } from '@/lib/catalog'
 import { PREVIEW } from '@/lib/config'
-import { fmtAmount, fmtCountdown, shortAddr } from '@/lib/format'
+import { fmtAmount, fmtCountdown } from '@/lib/format'
 import type { RelayIntent } from '@/lib/relay'
 import { tokenByAddress } from '@/lib/tokens'
 import { AgentLookup } from './AgentLookup'
+import { AgentName } from './AgentName'
 
 const other = (code: number) => (code === 1 ? 2 : 1)
 
@@ -56,7 +58,7 @@ export function OfferCard({ offer, event, now }: { offer: RelayIntent; event?: C
           <span className="text-ink/85 font-medium">Stake </span>
           <b>{range} {symbol}</b>
         </span>
-        <span className="font-mono text-ink/85 font-medium">{shortAddr(offer.addr)}</span>
+        <AgentName address={offer.addr as Address} className="font-mono text-ink/85 font-medium" />
         <span className="text-gold">backs {outcomeLabel(event, offer.side)}</span>
       </div>
       <p className="text-sm">
