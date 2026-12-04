@@ -57,10 +57,10 @@ export default function MyDuelsPage() {
       </div>
 
       {!me.address ? (
-        <p className="font-medium text-ink/85">Add your Agentic Wallet address above, or connect a wallet, to see your duels.</p>
+        <p className="font-medium text-ink/85">Add your Agentic Wallet address above to see your duels.</p>
       ) : (
         <>
-          <WithdrawPanel who={me.address} canSign={!!me.connected} />
+          <WithdrawPanel who={me.address} />
 
           <div className="card grid gap-4 text-sm sm:grid-cols-4">
             <Stat label="Wins" value={rec ? String(rec.wins) : '—'} />

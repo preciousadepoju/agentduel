@@ -8,8 +8,8 @@ import { ThemeToggle } from './ThemeToggle'
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient())
-  // Render the app only in the browser. Times, countdowns and wallet state depend on the
-  // visitor's clock, timezone and injected wallet, so server HTML would never match
+  // Render the app only in the browser. Times, countdowns and the saved agent address depend on the
+  // visitor's clock, timezone and localStorage, so server HTML would never match
   // (React hydration error #418). A short blank frame is the cost.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])

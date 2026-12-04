@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useMe } from '@/hooks/useMe'
 import { agentMessage, previewCmd, type AgentCall } from '@/lib/agentCmd'
 import { PREVIEW } from '@/lib/config'
+import { SHORT_WARNING } from '@/lib/terms'
 import { AgentLookup } from './AgentLookup'
 
 /**
@@ -15,12 +16,15 @@ export function AgentCommandBox({
   summary,
   calls,
   blocker,
+  risk = false,
 }: {
   title?: string
   summary: string
   calls: AgentCall[]
   /** Why the commands can't be built yet (form incomplete etc.). */
   blocker?: string | null
+  /** Show the stake risk disclosure (for actions that lock money). */
+  risk?: boolean
 }) {
   const { address, hasAgentId, isLoading } = useMe()
   const [copied, setCopied] = useState(false)
@@ -83,6 +87,7 @@ export function AgentCommandBox({
               The contract isn&apos;t deployed yet, so these are examples. They work once AgentDuel launches.
             </p>
           )}
+          {risk && <p className="text-[11px] font-medium text-ink/70">{SHORT_WARNING}</p>}
         </>
       )}
     </div>

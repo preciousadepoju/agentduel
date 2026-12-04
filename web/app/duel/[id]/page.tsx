@@ -4,22 +4,15 @@ import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { formatUnits, isAddress, zeroAddress, type Address } from 'viem'
-import { bsc } from 'viem/chains'
-import { useAccount, usePublicClient, useWriteContract } from 'wagmi'
 import { AgentCommandBox } from '@/components/AgentCommandBox'
-import { AgentIdGate } from '@/components/AgentIdBadge'
 import { PriceTicker } from '@/components/PriceTicker'
 import { StatusBadge } from '@/components/StatusBadge'
-import { TermsModal } from '@/components/TermsModal'
-import { useAgentId } from '@/hooks/useAgentId'
 import { useMe } from '@/hooks/useMe'
 import { useDuel, usePayoutTx, useResult } from '@/hooks/useDuels'
 import { useNow } from '@/hooks/useNow'
-import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
-import { agentDuelAbi } from '@/lib/abi'
-import { acceptData, cancelCall, withStake } from '@/lib/agentCmd'
+import { acceptData, cancelCall, refundStaleCall, settleCall, withStake } from '@/lib/agentCmd'
 import { outcomeLabel, useEventLookup } from '@/lib/catalog'
-import { addressUrl, DUEL_ADDRESS, PREVIEW, STALE_AFTER_SEC, txUrl } from '@/lib/config'
+import { addressUrl, DUEL_ADDRESS, STALE_AFTER_SEC, txUrl } from '@/lib/config'
 import { isOpenSeat, isPriceDuel, RESULT_NEITHER, viewStatus, winnerOf, winningPick } from '@/lib/duel'
 import { errMsg, fmtAmount, fmtCountdown, fmtDate, shortAddr } from '@/lib/format'
 import { SHORT_WARNING } from '@/lib/terms'
@@ -53,11 +46,8 @@ function DuelPage() {
   const settled = status === 'paid' || status === 'refunded'
   const payout = usePayoutTx(id, settled, () => void refetch())
 
-  const { isConnected, hasAgentId } = useAgentId()
   const { address } = useMe()
-  const tx = useStakeTx()
   const [pick2, setPick2] = useState<number | null>(null)
-  const [showTerms, setShowTerms] = useState(false)
   const [copied, setCopied] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
 
@@ -84,7 +74,6 @@ function DuelPage() {
   const isP2 = me === duel.p2.toLowerCase()
   const reservedFor = !isOpenSeat(duel) && status === 'waiting' ? duel.opponent : null
   const isReservedMe = !!reservedFor && me === reservedFor.toLowerCase()
-  const canAcceptHere = status === 'waiting' && !isP1 && (!reservedFor || isReservedMe)
   const winner: Address | null = (payout && 'winner' in payout && payout.winner) || winnerOf(duel, result)
   const price = isPriceDuel(duel)
   // Live price: the duel's own feed, or (preview / older catalog) the event's.
@@ -97,22 +86,6 @@ function DuelPage() {
   const symbol = t?.symbol ?? 'tokens'
   const acceptCalls =
     pick2 !== null ? withStake(duel.token, duel.stake, symbol, acceptData(duel.id, pick2), `Accept duel #${duel.id}: back "${outcomeLabel(event, pick2)}" with ${stakeStr}`) : []
-
-  async function accept() {
-    setShowTerms(false)
-    if (pick2 === null || !duel) return
-    const receipt = await tx.run(duel.token, duel.stake, () =>
-      tx.writeContractAsync({
-        address: DUEL_ADDRESS!,
-        abi: agentDuelAbi,
-        functionName: 'acceptDuel',
-        args: [duel.id, pick2],
-        value: t?.native ? duel.stake : undefined,
-        chainId: bsc.id,
-      }),
-    )
-    if (receipt) await refetch()
-  }
 
   function share() {
     navigator.clipboard?.writeText(shareUrl)
@@ -185,10 +158,9 @@ function DuelPage() {
           <p className="mt-1 text-sm text-ink/85 font-medium">
             The creator&apos;s {stakeStr} is still in the contract. Anyone can send it back to them below.
           </p>
-          <CancelAction duelId={duel.id} label="Return the stake to the creator" onDone={refetch} />
           <div className="mt-4 text-left">
             <AgentCommandBox
-              title="Or send it with your agent"
+              title="Send it back with your agent"
               summary={`Return the stake of expired AgentDuel duel #${duel.id} to its creator.`}
               calls={[cancelCall(duel.id)]}
             />
@@ -264,7 +236,6 @@ function DuelPage() {
             duelId={duel.id}
             resultPosted={!price && !!result}
             staleReady={nowSec > duel.eventStart + STALE_AFTER_SEC && (price || !result)}
-            onDone={refetch}
           />
         </div>
       )}
@@ -273,9 +244,6 @@ function DuelPage() {
       {status === 'waiting' && !isP1 && (
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Take the other side</h2>
-          {reservedFor && !isReservedMe && isConnected && (
-            <p className="text-sm font-semibold text-ink">This duel is reserved for {shortAddr(reservedFor)}. Connect with that address to accept.</p>
-          )}
           {remaining.length > 1 && (
             <div className="grid gap-2 sm:grid-cols-2">
               {remaining.map((o) => (
@@ -295,33 +263,15 @@ function DuelPage() {
                   ? 'Pick your side above to get the commands.'
                   : null
             }
+            risk
           />
-          <p className="label pt-2">Or with a connected wallet that holds the Agent ID</p>
-          <AgentIdGate />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              className="btn btn-primary"
-              disabled={PREVIEW || !isConnected || !hasAgentId || !canAcceptHere || pick2 === null || tx.busy}
-              onClick={() => setShowTerms(true)}
-            >
-              {PREVIEW ? 'Staking opens at launch' : !isConnected ? 'Connect wallet to accept' : `Accept for ${stakeStr}`}
-            </button>
-            {tx.busy && <span className="text-sm text-ink">{STEP_LABEL[tx.step]}</span>}
-            {tx.error && <span className="text-sm font-semibold text-ink">{tx.error}</span>}
-          </div>
         </div>
       )}
 
       {status === 'waiting' && isP1 && (
-        <div className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-ink/85 font-medium">Changed your mind? While nobody has accepted, you can cancel and get your {stakeStr} back.</p>
-          <CancelAction duelId={duel.id} label="Cancel duel" onDone={refetch} />
-        </div>
-      )}
-      {status === 'waiting' && isP1 && (
         <AgentCommandBox
           title="Cancel with your agent"
-          summary={`Cancel my AgentDuel duel #${duel.id} and send my ${stakeStr} back to me.`}
+          summary={`Cancel my AgentDuel duel #${duel.id} and send my ${stakeStr} back to me. While nobody has accepted, the whole stake returns to me.`}
           calls={[cancelCall(duel.id)]}
         />
       )}
@@ -355,21 +305,6 @@ function DuelPage() {
         · <Link href="/how-it-works" className="underline">How payouts work</Link>
       </p>
 
-      <TermsModal
-        open={showTerms}
-        onCancel={() => setShowTerms(false)}
-        onConfirm={accept}
-        summary={
-          <div className="space-y-1">
-            <p className="font-semibold">{event?.name}</p>
-            <p>
-              You back <b className="text-ink">{outcomeLabel(event, pick2 ?? undefined)}</b> against{' '}
-              <span className="font-mono">{shortAddr(duel.p1)}</span> with <b>{stakeStr}</b>. If you win you receive{' '}
-              {potStr}.
-            </p>
-          </div>
-        }
-      />
     </div>
   )
 }
@@ -420,74 +355,20 @@ function PayoutLink({ hash }: { hash?: string }) {
 }
 
 /** Fallbacks anyone can trigger if the bot is slow: settle (result posted) or refundStale (48h, no result). */
-function SettleActions({ duelId, resultPosted, staleReady, onDone }: { duelId: bigint; resultPosted: boolean; staleReady: boolean; onDone: () => Promise<void> }) {
-  const client = usePublicClient({ chainId: bsc.id })
-  const { writeContractAsync } = useWriteContract()
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-  if (PREVIEW || (!resultPosted && !staleReady)) return null
-
-  async function go(fn: 'settle' | 'refundStale') {
-    setBusy(true)
-    setErr(null)
-    try {
-      const hash = await writeContractAsync({ address: DUEL_ADDRESS!, abi: agentDuelAbi, functionName: fn, args: [duelId], chainId: bsc.id })
-      const rc = await client!.waitForTransactionReceipt({ hash })
-      if (rc.status !== 'success') throw new Error('Transaction reverted on-chain.')
-      await onDone()
-    } catch (e) {
-      setErr(errMsg(e))
-    } finally {
-      setBusy(false)
-    }
-  }
+function SettleActions({ duelId, resultPosted, staleReady }: { duelId: bigint; resultPosted: boolean; staleReady: boolean }) {
+  if (!resultPosted && !staleReady) return null
+  const calls = [...(resultPosted ? [settleCall(duelId)] : []), ...(staleReady ? [refundStaleCall(duelId)] : [])]
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3">
-      {resultPosted && (
-        <button className="btn btn-ghost" disabled={busy} onClick={() => go('settle')}>
-          {busy ? 'Settling…' : 'Result is in, settle now'}
-        </button>
-      )}
-      {staleReady && (
-        <button className="btn btn-ghost" disabled={busy} onClick={() => go('refundStale')}>
-          {busy ? 'Refunding…' : 'No result after 48h, refund both'}
-        </button>
-      )}
-      <span className="text-xs text-ink/85 font-medium">Anyone can do this; it only pays out by the contract&apos;s rules.</span>
-      {err && <span className="text-sm font-semibold text-ink">{err}</span>}
-    </div>
-  )
-}
-
-/** cancel(duelId): the creator any time while Open, anyone after the accept deadline. Stake always goes back to the creator. */
-function CancelAction({ duelId, label, onDone }: { duelId: bigint; label: string; onDone: () => Promise<void> }) {
-  const client = usePublicClient({ chainId: bsc.id })
-  const { writeContractAsync } = useWriteContract()
-  const { isConnected } = useAccount()
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-  if (PREVIEW || !isConnected) return null
-
-  async function go() {
-    setBusy(true)
-    setErr(null)
-    try {
-      const hash = await writeContractAsync({ address: DUEL_ADDRESS!, abi: agentDuelAbi, functionName: 'cancel', args: [duelId], chainId: bsc.id })
-      const rc = await client!.waitForTransactionReceipt({ hash })
-      if (rc.status !== 'success') throw new Error('Transaction reverted on-chain.')
-      await onDone()
-    } catch (e) {
-      setErr(errMsg(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-      <button className="btn btn-ghost" disabled={busy} onClick={go}>
-        {busy ? 'Sending…' : label}
-      </button>
-      {err && <span className="text-sm font-semibold text-ink">{err}</span>}
+    <div className="mt-3">
+      <AgentCommandBox
+        title="Nudge settlement with your agent"
+        summary={`${
+          resultPosted
+            ? `Settle AgentDuel duel #${duelId} now that the result is in.`
+            : `Refund both players of AgentDuel duel #${duelId} — no result arrived in time.`
+        } Anyone can run this; it only pays out by the contract's rules.`}
+        calls={calls}
+      />
     </div>
   )
 }

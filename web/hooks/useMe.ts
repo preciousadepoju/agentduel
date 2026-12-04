@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { isAddress, type Address } from 'viem'
-import { useAccount, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 import { bsc } from 'wagmi/chains'
 import { agentIdAbi } from '@/lib/abi'
 import { AGENT_ID_ADDRESS } from '@/lib/config'
@@ -60,13 +60,11 @@ export function useAgentIdOf(address: Address | undefined) {
 }
 
 /**
- * "Me" across the site: the connected wallet if there is one, otherwise the Agentic Wallet address the visitor saved.
- * Saved addresses can be looked up and given agent commands, but can't sign from the site.
+ * "Me" across the site: the Agentic Wallet address the visitor saved (the wallet that holds the Agent ID).
+ * The site never signs — it looks this address up and hands its agent the exact `baw` commands to run.
  */
 export function useMe() {
-  const { address: connected } = useAccount()
   const [saved, setSaved] = useSavedAgent()
-  const address = connected ?? saved
-  const check = useAgentIdOf(address)
-  return { address, connected, saved, setSaved, viaSaved: !connected && !!saved, ...check }
+  const check = useAgentIdOf(saved)
+  return { address: saved, saved, setSaved, ...check }
 }

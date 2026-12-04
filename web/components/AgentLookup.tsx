@@ -7,11 +7,11 @@ import { shortAddr } from '@/lib/format'
 
 /** Paste the Agentic Wallet address (where the Agent ID lives). No signing, nothing sent anywhere. */
 export function AgentLookup({ compact = false }: { compact?: boolean }) {
-  const { address, connected, saved, setSaved, isLoading, hasAgentId, error } = useMe()
+  const { saved, setSaved, isLoading, hasAgentId, error } = useMe()
   const [value, setValue] = useState('')
   const valid = isAddress(value.trim())
 
-  if (saved && !connected) {
+  if (saved) {
     return (
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -38,7 +38,6 @@ export function AgentLookup({ compact = false }: { compact?: boolean }) {
       </div>
     )
   }
-  if (connected) return compact ? null : <p className="text-xs font-medium text-ink/85">Using your connected wallet {shortAddr(address)}.</p>
 
   return (
     <form

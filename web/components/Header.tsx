@@ -3,12 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AgentIdBadge } from './AgentIdBadge'
-import { ConnectButton } from './ConnectButton'
 import { Logo } from './Logo'
 
 const NAV = [
   { href: '/', label: 'Home' },
-  { href: '/create', label: 'Bet' },
+  { href: '/create', label: 'Open' },
   { href: '/lobby', label: 'Lobby' },
   { href: '/leaderboard', label: 'Ranks' },
   { href: '/how-it-works', label: 'Rules' },
@@ -42,10 +41,7 @@ export function Header() {
             })}
           </nav>
           <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
-              <AgentIdBadge />
-            </div>
-            <ConnectButton />
+            <AgentIdBadge />
           </div>
         </div>
         {/* mobile nav */}

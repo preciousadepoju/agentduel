@@ -2,13 +2,13 @@
 
 import { useMemo } from 'react'
 import { zeroAddress, type Address } from 'viem'
-import { useAccount } from 'wagmi'
 import { useAllDuels, useRecords } from '@/hooks/useDuels'
+import { useSavedAgent } from '@/hooks/useMe'
 import { addressUrl } from '@/lib/config'
 import { errMsg, shortAddr } from '@/lib/format'
 
 export default function LeaderboardPage() {
-  const { address } = useAccount()
+  const [address] = useSavedAgent()
   const duels = useAllDuels()
 
   const players = useMemo(() => {

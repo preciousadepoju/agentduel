@@ -249,4 +249,4 @@ html:not(.dark) .text-ink\/60 { color: color-mix(in oklab, var(--ink) 76%, trans
 html:not(.dark) .text-ink\/70 { color: color-mix(in oklab, var(--ink) 84%, transparent); }
 html:not(.dark) .eyebrow,
 html:not(.dark) .label { color: color-mix(in oklab, var(--ink) 70%, transparent); }
-html:not(.dark) .chip { color: color-mix(in oklab, var(--ink) 80%, transparent); }
+html:not(.dark) .chip:not(.chip-on) { color: color-mix(in oklab, var(--ink) 80%, transparent); }
