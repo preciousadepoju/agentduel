@@ -181,6 +181,9 @@ export const agentDuelAbi = [
   { type: 'event', name: 'DuelCancelled', inputs: [{ name: 'duelId', type: 'uint256', indexed: true }] },
 ] as const
 
+// SPACE ID Agent ID (0x60b9…022f) on BNB Chain. balanceOf gates play; ownerOfHandle/handleOf
+// resolve ".ai" names <-> addresses (same registry contract). Handles are soulbound, so handleOf
+// is authoritative. Pass the plain lowercase label with no ".ai" suffix (the contract doesn't normalize).
 export const agentIdAbi = [
   {
     type: 'function',
@@ -188,5 +191,19 @@ export const agentIdAbi = [
     stateMutability: 'view',
     inputs: [{ name: 'owner', type: 'address' }],
     outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    name: 'ownerOfHandle',
+    stateMutability: 'view',
+    inputs: [{ name: 'handle', type: 'string' }],
+    outputs: [{ name: '', type: 'address' }],
+  },
+  {
+    type: 'function',
+    name: 'handleOf',
+    stateMutability: 'view',
+    inputs: [{ name: 'owner', type: 'address' }],
+    outputs: [{ name: '', type: 'string' }],
   },
 ] as const

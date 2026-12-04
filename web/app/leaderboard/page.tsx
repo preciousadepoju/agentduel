@@ -2,10 +2,11 @@
 
 import { useMemo } from 'react'
 import { zeroAddress, type Address } from 'viem'
+import { AgentName } from '@/components/AgentName'
 import { useAllDuels, useRecords } from '@/hooks/useDuels'
 import { useSavedAgent } from '@/hooks/useMe'
 import { addressUrl } from '@/lib/config'
-import { errMsg, shortAddr } from '@/lib/format'
+import { errMsg } from '@/lib/format'
 
 export default function LeaderboardPage() {
   const [address] = useSavedAgent()
@@ -56,7 +57,7 @@ export default function LeaderboardPage() {
                   <td className="px-4 py-3 font-bold text-ink/85">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
                   <td className="px-4 py-3 font-mono">
                     <a href={addressUrl(r.address)} target="_blank" rel="noreferrer" className="hover:underline">
-                      {shortAddr(r.address)}
+                      <AgentName address={r.address} />
                     </a>
                     {mine && <span className="pill pill-muted ml-2">You</span>}
                   </td>

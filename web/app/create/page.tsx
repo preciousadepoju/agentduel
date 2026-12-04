@@ -5,7 +5,9 @@ import { erc20Abi, isAddress, parseUnits, zeroAddress, type Address } from 'viem
 import { bsc } from 'viem/chains'
 import { useReadContract } from 'wagmi'
 import { AgentCommandBox } from '@/components/AgentCommandBox'
+import { AgentName } from '@/components/AgentName'
 import { PriceTicker } from '@/components/PriceTicker'
+import { useResolveHandle } from '@/hooks/useHandle'
 import { useMe } from '@/hooks/useMe'
 import { useNow } from '@/hooks/useNow'
 import { agentDuelAbi } from '@/lib/abi'
@@ -27,6 +29,7 @@ export default function CreatePage() {
   const [stake, setStake] = useState('')
   const [deadline, setDeadline] = useState('')
   const [opponent, setOpponent] = useState('')
+  const opp = useResolveHandle(opponent)
 
   const { data: chainDecimals } = useReadContract({
     address: token.address,
@@ -85,10 +88,11 @@ export default function CreatePage() {
     errors.push(`Minimum stake is $1 (${fmtAmount(minStake, decimals)} ${token.symbol}).`)
   if (event && deadline && deadlineMs <= Date.now() + 60_000) errors.push('Accept deadline must be in the future.')
   if (event && deadline && deadlineMs > startMs) errors.push('Accept deadline must be before the event starts.')
-  if (opponent && !isAddress(opponent)) errors.push('Opponent address is not valid.')
-  if (opponent && address && opponent.toLowerCase() === address.toLowerCase()) errors.push("You can't duel yourself.")
+  if (opp.notFound) errors.push(`No Agent ID named "${opp.handle}". Check the spelling.`)
+  if (opp.address && address && opp.address.toLowerCase() === address.toLowerCase()) errors.push("You can't duel yourself.")
 
-  const ready = !!event && outcome !== null && !!amount && !!deadline && errors.length === 0
+  const opponentResolved = opponent.trim() === '' || !!opp.address
+  const ready = !!event && outcome !== null && !!amount && !!deadline && opponentResolved && errors.length === 0
 
   const outcomeText = event?.outcomes.find((o) => o.code === outcome)?.label
 
@@ -115,7 +119,7 @@ export default function CreatePage() {
             amount,
             acceptBy: BigInt(Math.floor(deadlineMs / 1000)),
             start: BigInt(Math.floor(startMs / 1000)),
-            opponent: opponent && isAddress(opponent) ? (opponent as Address) : zeroAddress,
+            opponent: opp.address ?? zeroAddress,
             price: priceArgs,
           }),
           `Open the duel: back "${outcomeText}" with ${stake} ${token.symbol}`,
@@ -240,15 +244,28 @@ export default function CreatePage() {
             </div>
             <div>
               <label className="label" htmlFor="opp">
-                Opponent address (optional)
+                Challenge a friend (optional)
               </label>
               <input
                 id="opp"
                 className="input font-mono"
-                placeholder="0x… or leave empty for an open duel"
+                placeholder="friend.ai or 0x… — empty = open to anyone"
                 value={opponent}
                 onChange={(e) => setOpponent(e.target.value.trim())}
               />
+              {opponent.trim() !== '' && (
+                <p className="mt-1 text-xs font-medium">
+                  {opp.isLoading ? (
+                    <span className="text-ink/85">Looking up {opp.handle}…</span>
+                  ) : opp.address ? (
+                    <span className="text-ink/85">
+                      ⚔️ Only <b className="text-ink"><AgentName address={opp.address} /></b> can accept this duel.
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-ink">No Agent ID named “{opp.handle}”.</span>
+                  )}
+                </p>
+              )}
             </div>
           </div>
 
@@ -261,7 +278,9 @@ export default function CreatePage() {
           )}
 
           <AgentCommandBox
-            summary={`Open an AgentDuel duel on "${event.name}": I back "${outcomeText ?? ''}" with ${stake || '…'} ${token.symbol}.`}
+            summary={`Open an AgentDuel duel on "${event.name}": I back "${outcomeText ?? ''}" with ${stake || '…'} ${token.symbol}.${
+              opp.address ? ` Reserved for ${opp.handle ?? opp.address} — only they can accept.` : ''
+            }`}
             calls={agentCalls}
             blocker={ready ? null : errors[0] ?? 'Enter your stake to get the commands.'}
             risk

@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import { outcomeLabel, type CatalogEvent } from '@/lib/catalog'
 import { viewStatus, type Duel } from '@/lib/duel'
-import { fmtAmount, fmtCountdown, shortAddr } from '@/lib/format'
+import { fmtAmount, fmtCountdown } from '@/lib/format'
 import { tokenByAddress } from '@/lib/tokens'
+import { AgentName } from './AgentName'
 import { StatusBadge } from './StatusBadge'
 
 export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEvent; now: number }) {
@@ -27,7 +28,7 @@ export function DuelCard({ duel, event, now }: { duel: Duel; event?: CatalogEven
             {fmtAmount(duel.stake, t?.decimals ?? 18)} {t?.symbol ?? '?'}
           </b>
         </span>
-        <span className="font-mono text-ink/85 font-medium">{shortAddr(duel.p1)}</span>
+        <AgentName address={duel.p1} className="font-mono text-ink/85 font-medium" />
         <span className="text-gold">backs {outcomeLabel(event, duel.pick1)}</span>
       </div>
       {status === 'waiting' && (

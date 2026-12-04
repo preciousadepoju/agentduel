@@ -7,7 +7,9 @@ import { RPC_URL } from './config'
 // The site just reads BNB Chain (duels, prices, records) over this public transport.
 export const config = createConfig({
   chains: [bsc],
-  transports: { [bsc.id]: http(RPC_URL) },
+  // batch: true coalesces the many small reads (duels, prices, Agent ID name lookups per player)
+  // into single JSON-RPC batch requests, so lists stay to a handful of round-trips.
+  transports: { [bsc.id]: http(RPC_URL, { batch: true }) },
   ssr: true,
 })
 

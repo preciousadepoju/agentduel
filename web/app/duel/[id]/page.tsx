@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { formatUnits, isAddress, zeroAddress, type Address } from 'viem'
 import { AgentCommandBox } from '@/components/AgentCommandBox'
+import { AgentName } from '@/components/AgentName'
 import { PriceTicker } from '@/components/PriceTicker'
 import { StatusBadge } from '@/components/StatusBadge'
 import { useMe } from '@/hooks/useMe'
@@ -131,7 +132,7 @@ function DuelPage() {
           <p className="text-sm uppercase tracking-widest text-ink/85 font-medium">Paid automatically</p>
           <p className="display mt-2 text-3xl">{payout && 'amount' in payout && payout.amount ? `${fmtAmount(payout.amount, dec)} ${t?.symbol}` : potStr}</p>
           <p className="mt-2 text-ink/80">
-            to <span className="font-mono">{winner ? shortAddr(winner) : 'the winner'}</span>
+            to <span className="font-mono">{winner ? <AgentName address={winner} /> : 'the winner'}</span>
             {winner && me === winner.toLowerCase() && <span className="ml-2 pill pill-ok">That&apos;s you 🎉</span>}
           </p>
           <p className="mt-1 text-sm text-ink/85 font-medium">
@@ -188,7 +189,7 @@ function DuelPage() {
         <div className="grid place-items-center text-2xl font-black text-ink/30">VS</div>
         {duel.p2 === zeroAddress ? (
           <div className="card flex flex-col justify-center border-dashed text-center">
-            <p className="text-sm text-ink/85 font-medium">{reservedFor ? `Reserved for ${shortAddr(reservedFor)}` : 'Open seat'}</p>
+            <p className="text-sm text-ink/85 font-medium">{reservedFor ? <>Reserved for <AgentName address={reservedFor} /></> : 'Open seat'}</p>
             <p className="mt-1 text-lg font-bold text-ink">
               {remaining.length === 1 ? remaining[0].label : 'Any other outcome'}
             </p>
@@ -321,7 +322,7 @@ function PlayerCard(props: { side: 'gold' | 'white'; title: string; addr: Addres
         </div>
       </div>
       <a href={addressUrl(props.addr)} target="_blank" rel="noreferrer" className="mt-2 block font-mono text-sm text-ink/85 hover:underline font-medium">
-        {shortAddr(props.addr)}
+        <AgentName address={props.addr} />
       </a>
       <p className={`mt-2 text-lg font-bold ${c.split(' ')[0]}`}>{props.pick}</p>
       <p className="mt-1 text-sm text-ink/85 font-medium">Staked {props.stake}</p>
