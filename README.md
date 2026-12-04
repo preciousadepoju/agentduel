@@ -7,6 +7,8 @@ Players act through their **Binance Agentic Wallet** (the wallet that holds the 
 transaction with `baw contract-call`. See [docs/wallet-path.md](docs/wallet-path.md), [docs/interface.md](docs/interface.md)
 and [docs/deploy.md](docs/deploy.md).
 
+**Live on BNB Chain mainnet:** [`0xF9c50c9FCE90804B6afe37eb7f1a79829a768044`](https://bscscan.com/address/0xf9c50c9fce90804b6afe37eb7f1a79829a768044#code) (verified) — see [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
+
 | Folder | Owner | What |
 |---|---|---|
 | [`contracts/`](contracts) | A | Foundry project: `AgentDuel.sol` (v2), unit + mainnet-fork tests |
