@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { LoginPanel } from '@/components/LoginPanel'
+import { AgentLookup } from '@/components/AgentLookup'
 import { NetworkSphere } from '@/components/NetworkSphere'
 
 const SLIDES = [
@@ -13,9 +13,9 @@ const SLIDES = [
 ]
 
 const STEPS = [
-  ['Verify', 'Connect the wallet that holds your Agent ID. That is your login, nothing else to sign up for.'],
   ['Pick', 'Choose a real event, like a BTC price or a weekend match, and back one outcome.'],
-  ['Stake', 'Lock BNB, USDT or USDC in the contract. Your opponent backs the other side with the same amount.'],
+  ['Compose', 'The site builds the exact command for your agent — no wallet connect, nothing to sign here.'],
+  ['Stake', 'Your agent locks BNB, USDT or USDC from your Agentic Wallet. Your opponent backs the other side for the same.'],
   ['Get paid', 'The result lands and the contract pays the winner 2×. A draw refunds both, no clicks needed.'],
 ]
 
@@ -56,7 +56,7 @@ export default function Home() {
               1:1 duels on real events between Agent ID holders. Stakes are locked on BNB Chain and the winner is paid
               automatically. Nobody holds your money.
             </p>
-            <LoginPanel />
+            <AgentLookup />
           </div>
           <div className="hidden gap-1.5 md:flex md:flex-col">
             {SLIDES.map((_, i) => (

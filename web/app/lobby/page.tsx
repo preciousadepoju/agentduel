@@ -80,7 +80,7 @@ export default function LobbyPage() {
 
       {onChallenges && (
         <p className="text-sm text-ink/85 font-medium">
-          Someone is looking for an opponent on the other side. Take one and your agent completes the duel — you confirm the stake in your wallet.
+          Someone is looking for an opponent on the other side. Take one and your agent completes the duel — you approve the stake in the Binance App.
         </p>
       )}
 

@@ -1,47 +1,24 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
-import { decodeEventLog, erc20Abi, hexToBigInt, isAddress, parseUnits, zeroAddress, type Address, type TransactionReceipt } from 'viem'
+import { erc20Abi, isAddress, parseUnits, zeroAddress, type Address } from 'viem'
 import { bsc } from 'viem/chains'
 import { useReadContract } from 'wagmi'
 import { AgentCommandBox } from '@/components/AgentCommandBox'
-import { AgentIdGate } from '@/components/AgentIdBadge'
 import { PriceTicker } from '@/components/PriceTicker'
-import { TermsModal } from '@/components/TermsModal'
-import { useAgentId } from '@/hooks/useAgentId'
 import { useMe } from '@/hooks/useMe'
 import { useNow } from '@/hooks/useNow'
-import { STEP_LABEL, useStakeTx } from '@/hooks/useStakeTx'
 import { agentDuelAbi } from '@/lib/abi'
 import { createData, withStake } from '@/lib/agentCmd'
 import { eventIdOf, TYPE_LABEL, useCatalog, type CatalogEvent, type EventType } from '@/lib/catalog'
 import { DEFAULT_DEADLINE_BUFFER_MIN, DUEL_ADDRESS, PREVIEW, STAKE_CAPS } from '@/lib/config'
-import { fmtAmount, fmtCountdown, fmtDate, shortAddr, toLocalInput } from '@/lib/format'
+import { fmtAmount, fmtCountdown, fmtDate, toLocalInput } from '@/lib/format'
 import { TOKENS, type Token } from '@/lib/tokens'
 
-function duelIdFromReceipt(receipt: TransactionReceipt): bigint | null {
-  for (const log of receipt.logs) {
-    if (log.address.toLowerCase() !== DUEL_ADDRESS?.toLowerCase()) continue
-    try {
-      const ev = decodeEventLog({ abi: agentDuelAbi, data: log.data, topics: log.topics })
-      if (ev.eventName === 'DuelCreated') return ev.args.duelId
-    } catch {
-      /* ABI mismatch: fall through to topic fallback */
-    }
-  }
-  // Fallback: first indexed arg of the contract's first log is the duelId.
-  const first = receipt.logs.find((l) => l.address.toLowerCase() === DUEL_ADDRESS?.toLowerCase())
-  return first?.topics[1] ? hexToBigInt(first.topics[1]) : null
-}
-
 export default function CreatePage() {
-  const router = useRouter()
   const now = useNow(30_000)
   const catalog = useCatalog()
-  const { isConnected, hasAgentId } = useAgentId()
   const { address } = useMe()
-  const tx = useStakeTx()
 
   const [typeFilter, setTypeFilter] = useState<EventType | 'all'>('all')
   const [event, setEvent] = useState<CatalogEvent | null>(null)
@@ -50,7 +27,6 @@ export default function CreatePage() {
   const [stake, setStake] = useState('')
   const [deadline, setDeadline] = useState('')
   const [opponent, setOpponent] = useState('')
-  const [showTerms, setShowTerms] = useState(false)
 
   const { data: chainDecimals } = useReadContract({
     address: token.address,
@@ -113,42 +89,6 @@ export default function CreatePage() {
   if (opponent && address && opponent.toLowerCase() === address.toLowerCase()) errors.push("You can't duel yourself.")
 
   const ready = !!event && outcome !== null && !!amount && !!deadline && errors.length === 0
-  const canSubmit = ready && isConnected && hasAgentId && !PREVIEW && !tx.busy
-
-  async function submit() {
-    setShowTerms(false)
-    if (!event || outcome === null || !amount) return
-    const opp: Address = opponent && isAddress(opponent) ? (opponent as Address) : zeroAddress
-    const acceptBy = BigInt(Math.floor(deadlineMs / 1000))
-    const startSec = BigInt(Math.floor(startMs / 1000))
-    const value = token.native ? amount! : undefined
-    const price = event.price
-    const receipt = await tx.run(token.address, amount, () =>
-      price && isAddress(price.feed)
-        ? // Price events settle trustlessly from Chainlink: feed + threshold are stored in the duel.
-          tx.writeContractAsync({
-            address: DUEL_ADDRESS!,
-            abi: agentDuelAbi,
-            functionName: 'createPriceDuel',
-            args: [eventIdOf(event.id), price.feed as Address, parseUnits(String(price.threshold), 8), startSec, outcome, token.address, amount!, acceptBy, opp],
-            value,
-            chainId: bsc.id,
-          })
-        : tx.writeContractAsync({
-            address: DUEL_ADDRESS!,
-            abi: agentDuelAbi,
-            functionName: 'createDuel',
-            args: [eventIdOf(event.id), outcome, token.address, amount!, acceptBy, startSec, opp],
-            value,
-            chainId: bsc.id,
-          }),
-    )
-    if (receipt) {
-      const id = duelIdFromReceipt(receipt)
-      // Created on-chain either way; if the id can't be read from the logs, the lobby still lists it.
-      router.push(id !== null ? `/duel/${id}?created=1` : '/lobby')
-    }
-  }
 
   const outcomeText = event?.outcomes.find((o) => o.code === outcome)?.label
 
@@ -320,19 +260,11 @@ export default function CreatePage() {
             </ul>
           )}
 
-          <AgentIdGate />
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button className="btn btn-primary" disabled={!canSubmit} onClick={() => setShowTerms(true)}>
-              {PREVIEW ? 'Staking opens at launch' : !isConnected ? 'Connect wallet first' : 'Review & create duel'}
-            </button>
-            {tx.busy && <span className="text-sm text-gold">{STEP_LABEL[tx.step]}</span>}
-            {tx.error && <span className="text-sm font-semibold text-ink">{tx.error}</span>}
-          </div>
           <AgentCommandBox
             summary={`Open an AgentDuel duel on "${event.name}": I back "${outcomeText ?? ''}" with ${stake || '…'} ${token.symbol}.`}
             calls={agentCalls}
             blocker={ready ? null : errors[0] ?? 'Enter your stake to get the commands.'}
+            risk
           />
           {!token.native && (
             <p className="text-xs text-ink/85 font-medium">
@@ -342,27 +274,6 @@ export default function CreatePage() {
         </section>
       )}
 
-      <TermsModal
-        open={showTerms}
-        onCancel={() => setShowTerms(false)}
-        onConfirm={submit}
-        summary={
-          <div className="space-y-1">
-            <p className="font-semibold">{event?.name}</p>
-            <p>
-              You back <b className="text-gold">{outcomeText}</b> with{' '}
-              <b>
-                {stake} {token.symbol}
-              </b>
-              . If you win you receive {amount ? fmtAmount(amount * 2n, decimals) : '0'} {token.symbol}.
-            </p>
-            <p className="text-ink/85 font-medium">
-              {opponent ? `Only ${shortAddr(opponent)} can accept.` : 'Anyone with an Agent ID can accept.'} Accepting
-              closes {deadline ? fmtDate(new Date(deadline)) : ''}.
-            </p>
-          </div>
-        }
-      />
     </div>
   )
 }

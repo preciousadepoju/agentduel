@@ -68,6 +68,22 @@ export const cancelCall = (duelId: bigint): AgentCall => ({
   value: 0n,
 })
 
+/** Permissionless: anyone can settle once the result is in. Pays the winner by the contract's rules. */
+export const settleCall = (duelId: bigint): AgentCall => ({
+  label: `Settle duel #${duelId} (pays the winner by the contract's rules)`,
+  to: duelTo(),
+  data: encodeFunctionData({ abi: agentDuelAbi, functionName: 'settle', args: [duelId] }),
+  value: 0n,
+})
+
+/** Permissionless: anyone can refund both players if no result arrives within 48h. */
+export const refundStaleCall = (duelId: bigint): AgentCall => ({
+  label: `Refund both players of duel #${duelId} (no result after 48h)`,
+  to: duelTo(),
+  data: encodeFunctionData({ abi: agentDuelAbi, functionName: 'refundStale', args: [duelId] }),
+  value: 0n,
+})
+
 export const withdrawCall = (token: Address, symbol: string): AgentCall => ({
   label: `Withdraw your held ${symbol} payout`,
   to: duelTo(),

@@ -1,14 +1,12 @@
 import { http, createConfig } from 'wagmi'
 import { bsc } from 'wagmi/chains'
-import { injected } from '@wagmi/core'
 import { RPC_URL } from './config'
 
-// Injected connector ONLY: Binance Wallet dApp browser, Binance Wallet extension, MetaMask.
-// No walletConnect() -> no QR code anywhere (hackathon rule).
-// Imported from @wagmi/core (not wagmi/connectors) so the Coinbase SDK and its optional deps stay out of the bundle.
+// Read-only config: no connectors. Players never sign from the site — the Agent ID lives on the
+// Binance Agentic Wallet, which signs only through its agent (see AgentCommandBox / lib/agentCmd).
+// The site just reads BNB Chain (duels, prices, records) over this public transport.
 export const config = createConfig({
   chains: [bsc],
-  connectors: [injected({ shimDisconnect: true })],
   transports: { [bsc.id]: http(RPC_URL) },
   ssr: true,
 })
