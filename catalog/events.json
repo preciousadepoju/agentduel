@@ -1,31 +1,106 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T12:00:00Z",
-  "note": "AgentDuel event catalog. Price markets are curated near spot so the two sides are a coin-flip (see README). Football events need real apiFootball + footballData provider IDs before the bot can settle them. Regenerate price lines daily with `node generate.js`; validate with `node validate.js`.",
+  "updatedAt": "2026-12-07T10:28:44.013Z",
+  "note": "Price markets regenerated from live Chainlink feeds (lines near spot = coin-flip). Regenerate with node generate.js --write; validate with node validate.js.",
   "events": [
     {
-      "id": "btc-usd-55000-2026-12-04-2000",
+      "id": "btc-usd-48000-2026-12-07-2000",
       "type": "crypto",
-      "name": "BTC/USD at or above $55,000 — Dec 4, 20:00 UTC",
-      "startsAt": "2026-12-04T20:00:00Z",
+      "name": "BTC/USD at or above $48,000 — 2026-12-07 20:00 UTC",
+      "startsAt": "2026-12-07T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $55,000" },
-        { "code": 2, "label": "Below $55,000" }
+        {
+          "code": 1,
+          "label": "At or above $48,000"
+        },
+        {
+          "code": 2,
+          "label": "Below $48,000"
+        }
       ],
       "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
       "price": {
         "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
-        "threshold": 55000
+        "threshold": 48000
       }
     },
     {
-      "id": "eth-usd-1500-2026-12-04-2000",
+      "id": "btc-usd-48000-2026-12-08-2000",
       "type": "crypto",
-      "name": "ETH/USD at or above $1,500 — Dec 4, 20:00 UTC",
-      "startsAt": "2026-12-04T20:00:00Z",
+      "name": "BTC/USD at or above $48,000 — 2026-12-08 20:00 UTC",
+      "startsAt": "2026-12-08T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $1,500" },
-        { "code": 2, "label": "Below $1,500" }
+        {
+          "code": 1,
+          "label": "At or above $48,000"
+        },
+        {
+          "code": 2,
+          "label": "Below $48,000"
+        }
+      ],
+      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 48000
+      }
+    },
+    {
+      "id": "btc-usd-48000-2026-12-09-2000",
+      "type": "crypto",
+      "name": "BTC/USD at or above $48,000 — 2026-12-09 20:00 UTC",
+      "startsAt": "2026-12-09T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $48,000"
+        },
+        {
+          "code": 2,
+          "label": "Below $48,000"
+        }
+      ],
+      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 48000
+      }
+    },
+    {
+      "id": "btc-usd-48000-2026-12-10-2000",
+      "type": "crypto",
+      "name": "BTC/USD at or above $48,000 — 2026-12-10 20:00 UTC",
+      "startsAt": "2026-12-10T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $48,000"
+        },
+        {
+          "code": 2,
+          "label": "Below $48,000"
+        }
+      ],
+      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
+        "threshold": 48000
+      }
+    },
+    {
+      "id": "eth-usd-1500-2026-12-07-2000",
+      "type": "crypto",
+      "name": "ETH/USD at or above $1,500 — 2026-12-07 20:00 UTC",
+      "startsAt": "2026-12-07T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $1,500"
+        },
+        {
+          "code": 2,
+          "label": "Below $1,500"
+        }
       ],
       "source": "Chainlink ETH/USD price feed on BNB Chain (trustless, settled on-chain)",
       "price": {
@@ -34,63 +109,150 @@
       }
     },
     {
-      "id": "bnb-usd-575-2026-12-05-2000",
+      "id": "eth-usd-1500-2026-12-08-2000",
       "type": "crypto",
-      "name": "BNB/USD at or above $575 — Dec 5, 20:00 UTC",
-      "startsAt": "2026-12-05T20:00:00Z",
+      "name": "ETH/USD at or above $1,500 — 2026-12-08 20:00 UTC",
+      "startsAt": "2026-12-08T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $575" },
-        { "code": 2, "label": "Below $575" }
+        {
+          "code": 1,
+          "label": "At or above $1,500"
+        },
+        {
+          "code": 2,
+          "label": "Below $1,500"
+        }
+      ],
+      "source": "Chainlink ETH/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+        "threshold": 1500
+      }
+    },
+    {
+      "id": "eth-usd-1500-2026-12-09-2000",
+      "type": "crypto",
+      "name": "ETH/USD at or above $1,500 — 2026-12-09 20:00 UTC",
+      "startsAt": "2026-12-09T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $1,500"
+        },
+        {
+          "code": 2,
+          "label": "Below $1,500"
+        }
+      ],
+      "source": "Chainlink ETH/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+        "threshold": 1500
+      }
+    },
+    {
+      "id": "eth-usd-1500-2026-12-10-2000",
+      "type": "crypto",
+      "name": "ETH/USD at or above $1,500 — 2026-12-10 20:00 UTC",
+      "startsAt": "2026-12-10T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $1,500"
+        },
+        {
+          "code": 2,
+          "label": "Below $1,500"
+        }
+      ],
+      "source": "Chainlink ETH/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e",
+        "threshold": 1500
+      }
+    },
+    {
+      "id": "bnb-usd-460-2026-12-07-2000",
+      "type": "crypto",
+      "name": "BNB/USD at or above $460 — 2026-12-07 20:00 UTC",
+      "startsAt": "2026-12-07T20:00:00Z",
+      "outcomes": [
+        {
+          "code": 1,
+          "label": "At or above $460"
+        },
+        {
+          "code": 2,
+          "label": "Below $460"
+        }
       ],
       "source": "Chainlink BNB/USD price feed on BNB Chain (trustless, settled on-chain)",
       "price": {
         "feed": "0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE",
-        "threshold": 575
+        "threshold": 460
       }
     },
     {
-      "id": "btc-usd-56000-2026-12-06-2000",
+      "id": "bnb-usd-460-2026-12-08-2000",
       "type": "crypto",
-      "name": "BTC/USD at or above $56,000 — Dec 6, 20:00 UTC",
-      "startsAt": "2026-12-06T20:00:00Z",
+      "name": "BNB/USD at or above $460 — 2026-12-08 20:00 UTC",
+      "startsAt": "2026-12-08T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "At or above $56,000" },
-        { "code": 2, "label": "Below $56,000" }
+        {
+          "code": 1,
+          "label": "At or above $460"
+        },
+        {
+          "code": 2,
+          "label": "Below $460"
+        }
       ],
-      "source": "Chainlink BTC/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "source": "Chainlink BNB/USD price feed on BNB Chain (trustless, settled on-chain)",
       "price": {
-        "feed": "0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf",
-        "threshold": 56000
+        "feed": "0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE",
+        "threshold": 460
       }
     },
     {
-      "id": "epl-2026-12-05-che-liv",
-      "type": "football",
-      "name": "Chelsea vs Liverpool · Premier League · Dec 5, 12:30 UTC",
-      "startsAt": "2026-12-05T12:30:00Z",
+      "id": "bnb-usd-460-2026-12-09-2000",
+      "type": "crypto",
+      "name": "BNB/USD at or above $460 — 2026-12-09 20:00 UTC",
+      "startsAt": "2026-12-09T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "Chelsea win" },
-        { "code": 2, "label": "Liverpool win" }
+        {
+          "code": 1,
+          "label": "At or above $460"
+        },
+        {
+          "code": 2,
+          "label": "Below $460"
+        }
       ],
-      "source": "API-Football + football-data.org, cross-checked, posted by the AgentDuel Results Poster",
-      "providerIds": {
-        "apiFootball": "PLACEHOLDER-api-football-fixture-id",
-        "footballData": "PLACEHOLDER-football-data-match-id"
+      "source": "Chainlink BNB/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE",
+        "threshold": 460
       }
     },
     {
-      "id": "epl-2026-12-06-ars-mci",
-      "type": "football",
-      "name": "Arsenal vs Manchester City · Premier League · Dec 6, 17:30 UTC",
-      "startsAt": "2026-12-06T17:30:00Z",
+      "id": "bnb-usd-460-2026-12-10-2000",
+      "type": "crypto",
+      "name": "BNB/USD at or above $460 — 2026-12-10 20:00 UTC",
+      "startsAt": "2026-12-10T20:00:00Z",
       "outcomes": [
-        { "code": 1, "label": "Arsenal win" },
-        { "code": 2, "label": "Manchester City win" }
+        {
+          "code": 1,
+          "label": "At or above $460"
+        },
+        {
+          "code": 2,
+          "label": "Below $460"
+        }
       ],
-      "source": "API-Football + football-data.org, cross-checked, posted by the AgentDuel Results Poster",
-      "providerIds": {
-        "apiFootball": "PLACEHOLDER-api-football-fixture-id",
-        "footballData": "PLACEHOLDER-football-data-match-id"
+      "source": "Chainlink BNB/USD price feed on BNB Chain (trustless, settled on-chain)",
+      "price": {
+        "feed": "0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE",
+        "threshold": 460
       }
     }
   ]
