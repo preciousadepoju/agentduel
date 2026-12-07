@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { erc20Abi, isAddress, parseUnits, zeroAddress, type Address } from 'viem'
+import { useEffect, useMemo, useState } from 'react'
+import { erc20Abi, formatUnits, isAddress, parseUnits, zeroAddress, type Address } from 'viem'
 import { bsc } from 'viem/chains'
 import { useReadContract } from 'wagmi'
 import { AgentCommandBox } from '@/components/AgentCommandBox'
@@ -27,6 +27,7 @@ export default function CreatePage() {
   const [outcome, setOutcome] = useState<number | null>(null)
   const [token, setToken] = useState<Token>(TOKENS[1])
   const [stake, setStake] = useState('')
+  const [stakeEdited, setStakeEdited] = useState(false)
   const [deadline, setDeadline] = useState('')
   const [opponent, setOpponent] = useState('')
   const opp = useResolveHandle(opponent)
@@ -49,6 +50,16 @@ export default function CreatePage() {
     chainId: bsc.id,
     query: { enabled: !PREVIEW, staleTime: 60_000 },
   })
+
+  // Default the stake to the on-chain minimum so testers don't overshoot their balance.
+  // Stops once the tester edits the field. Native minimums are rounded up a touch so they
+  // read cleanly and still stay at or above the contract floor.
+  useEffect(() => {
+    if (stakeEdited || minStake === undefined || minStake === 0n) return
+    const exact = formatUnits(minStake, decimals)
+    const next = token.native ? String(Math.ceil(Number(exact) * 1e5) / 1e5) : exact
+    setStake(next)
+  }, [minStake, decimals, token.native, stakeEdited])
 
   const upcoming = useMemo(
     () =>
@@ -217,7 +228,7 @@ export default function CreatePage() {
             </div>
             <div>
               <label className="label" htmlFor="stake">
-                Stake (max {cap} {token.symbol})
+                Stake (min $1 · max {cap} {token.symbol})
               </label>
               <input
                 id="stake"
@@ -225,8 +236,12 @@ export default function CreatePage() {
                 inputMode="decimal"
                 placeholder={token.native ? '0.01' : '5'}
                 value={stake}
-                onChange={(e) => setStake(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))}
+                onChange={(e) => {
+                  setStakeEdited(true)
+                  setStake(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))
+                }}
               />
+              <p className="mt-1 text-xs text-ink/70 font-medium">Pre-filled to the $1 minimum — raise it if you like, but never above what your wallet holds.</p>
             </div>
             <div>
               <label className="label" htmlFor="deadline">
