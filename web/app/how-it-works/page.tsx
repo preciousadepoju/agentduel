@@ -27,14 +27,14 @@ const OPEN_STEPS = [
   ['Pick an event and your side', 'Choose a real event — a crypto price, a match — and back the outcome you believe. Every duel has exactly two sides.'],
   ['Set your stake', 'From $1 up. Your opponent matches the same amount on the other side. The winner takes both (2×).'],
   ['Challenge a friend (optional)', 'Type a friend’s name — friend.ai — and only they can accept. Leave it blank to open the duel to anyone.'],
-  ['Hand the command to your agent', 'The site builds a ready-made command. Your agent shows you the exact transaction and risks; you approve it in the Binance App. That app is the only place you ever sign.'],
+  ['Copy the command exactly — don’t let the AI rewrite it', 'The site builds a ready-made command with the contract address already inside. Copy it as-is, paste it to your agent, and tell it to preview that exact command. Don’t describe the duel and let the agent build the transaction itself — it won’t know the contract address and will get it wrong. Your agent then shows you the transaction and risks; you approve in the Binance App — the only place you ever sign.'],
   ['Done — share it', 'Your duel is live. Share the link. The moment someone takes the other side, the duel is on.'],
 ]
 
 const ACCEPT_STEPS = [
   ['Open the duel link', 'You’ll see who opened it, the event, the stake, and which side is still open.'],
   ['Your side is chosen for you', 'A duel is 1-vs-1 on two outcomes, so you automatically take the opposite side of the person who opened it.'],
-  ['Paste your address, copy the command, approve', 'Same as opening: paste your Agentic Wallet address, copy the accept command, and approve it in the Binance App. You match the same stake.'],
+  ['Paste your address, copy the command, approve', 'Same as opening: paste your Agentic Wallet address, then copy the accept command exactly — don’t let your wallet’s AI rewrite it. Preview that command, then approve in the Binance App. You match the same stake.'],
   ['Both stakes lock in', 'The duel goes Live. Now it just waits for the result — no more clicks from either of you.'],
 ]
 
@@ -55,6 +55,8 @@ const GLOSSARY = [
 
 const FAQ = [
   ['Do I connect my wallet to this site?', 'No. The site never asks you to connect or sign. You paste your Agentic Wallet address so it can show your duels, and it hands your agent a ready-made command. Your agent signs inside the Binance App — the site never touches your keys.'],
+  ['My wallet’s AI asks for a contract address, or offers to “rebuild” the transaction — what do I do?', 'Nothing — don’t give it an address, and don’t let it rebuild anything. The command this site generates already has the AgentDuel contract address inside it. Copy that command exactly and tell your agent to preview that command, unchanged. The address only ever comes up when someone asks the AI to build the transaction from scratch, which you never need to do.'],
+  ['I’m staking USDC/USDT and it says “insufficient allowance” — why?', 'Token duels are two steps. First approve the contract to use your tokens and let that approval confirm on-chain, then create the duel — the duel pulls your stake using that approval, so creating before it confirms fails. (A BNB stake skips this: the stake is sent with the create transaction.) Also make sure the wallet holds your full stake plus a little BNB for gas.'],
   ['Why does my agent need Developer Mode?', 'It’s Binance’s safety switch that lets an agent sign contract calls for you. Without it, even previewing a duel is blocked. It’s a one-time flip (it renews as you use it), and it’s a Binance setting — every agent app needs it, not just AgentDuel.'],
   ['Can I play without an Agent ID?', 'No — and neither can your opponent. The contract only accepts Agent ID holders on both sides. If a friend you invite doesn’t have one yet, they claim it free in the Binance App, then accept.'],
   ['Who decides the result?', 'Crypto price duels settle straight from Chainlink price feeds on BNB Chain — trustless, and anyone can trigger them. Match results are posted only when two independent data providers agree on the final score. Nobody can edit a result once it’s posted.'],
@@ -110,7 +112,7 @@ export default function HowItWorks() {
       <section className="space-y-4">
         <div>
           <h2 className="display text-2xl">Open a duel</h2>
-          <p className="mt-1 text-sm text-ink/85 font-medium">Six steps, start to live. You approve the one transaction in the Binance App.</p>
+          <p className="mt-1 text-sm text-ink/85 font-medium">Six steps, start to live. You approve in the Binance App — one transaction for a BNB stake, two for a USDC/USDT stake (see below).</p>
         </div>
         <ol className="space-y-2.5">
           {OPEN_STEPS.map(([t, d], i) => (
@@ -123,6 +125,16 @@ export default function HowItWorks() {
             </li>
           ))}
         </ol>
+        <p className="rounded-xl border border-ink/10 bg-ink/[0.03] px-4 py-3 text-sm leading-relaxed text-ink/85 font-medium">
+          <b className="text-ink">Paste the command exactly as the site gives it.</b> It already contains the AgentDuel contract
+          address. If your wallet’s assistant asks you for a contract address, or offers to “rebuild” the transaction, decline —
+          tell it to preview the command you pasted, unchanged.
+        </p>
+        <p className="rounded-xl border border-brand/40 bg-brand/[0.06] px-4 py-3 text-sm leading-relaxed text-ink/85 font-medium">
+          <b className="text-ink">Staking USDC or USDT?</b> It’s two commands, and order matters: first <b>approve</b> (preview →
+          approve → <b>wait for it to confirm on-chain</b>), then <b>create</b> the duel. Create before the approval confirms and
+          it fails with “insufficient allowance.” A <b>BNB</b> stake is a single command — no approval needed.
+        </p>
       </section>
 
       {/* Accept a challenge */}
